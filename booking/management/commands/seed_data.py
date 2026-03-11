@@ -1,0 +1,340 @@
+from django.core.management.base import BaseCommand
+from booking.models import Bus
+from accounts.models import User
+from rewards.models import Coupon
+
+
+class Command(BaseCommand):
+    help = 'Seed the database with sample buses, routes, and admin user'
+
+    def handle(self, *args, **kwargs):
+        self.stdout.write('Seeding database...')
+
+        # Clear existing
+        Bus.objects.all().delete()
+        # User.objects.all().delete() # Optional: clear users too? Let's stay safe and only create admin if not exists.
+
+        buses = [
+            # Existing
+            {
+                'bus_name': 'Sharma Travels Express',
+                'bus_number': 'TN01AB1234',
+                'bus_type': 'AC Sleeper',
+                'capacity': 40,
+                'source': 'Chennai',
+                'destination': 'Bengaluru',
+                'departure_time': '06:00 PM',
+                'arrival_time': '10:30 PM',
+                'duration': '4h 30m',
+                'price': 750,
+                'rating': 4.5,
+                'amenities': ['WiFi', 'Charging Port', 'AC', 'Water Bottle'],
+            },
+            {
+                'bus_name': 'KPN Travels',
+                'bus_number': 'KA02CD5678',
+                'bus_type': 'Volvo Multi-Axle',
+                'capacity': 36,
+                'source': 'Chennai',
+                'destination': 'Bengaluru',
+                'departure_time': '09:00 PM',
+                'arrival_time': '01:30 AM',
+                'duration': '4h 30m',
+                'price': 950,
+                'rating': 4.7,
+                'amenities': ['WiFi', 'USB Charging', 'AC', 'Blanket', 'Pillow'],
+            },
+            # New Expansion
+            {
+                'bus_name': 'Zingbus Platinum',
+                'bus_number': 'DL01ZB4001',
+                'bus_type': 'Volvo B11R',
+                'capacity': 40,
+                'source': 'Delhi',
+                'destination': 'Chandigarh',
+                'departure_time': '07:30 AM',
+                'arrival_time': '11:45 AM',
+                'duration': '4h 15m',
+                'price': 599,
+                'rating': 4.8,
+                'amenities': ['CCTV', 'AC', 'Live Tracking', 'Leg Rest'],
+            },
+            {
+                'bus_name': 'RSRTC Gold Line',
+                'bus_number': 'RJ14GL0099',
+                'bus_type': 'Scania Metroliner',
+                'capacity': 42,
+                'source': 'Jaipur',
+                'destination': 'Delhi',
+                'departure_time': '05:00 AM',
+                'arrival_time': '10:30 AM',
+                'duration': '5h 30m',
+                'price': 650,
+                'rating': 4.4,
+                'amenities': ['AC', 'Reading Light', 'Emergency Exit'],
+            },
+            {
+                'bus_name': 'Neeta Travels High-Deck',
+                'bus_number': 'MH01NT8899',
+                'bus_type': 'Double Decker AC',
+                'capacity': 60,
+                'source': 'Mumbai',
+                'destination': 'Goa',
+                'departure_time': '08:00 PM',
+                'arrival_time': '06:00 AM',
+                'duration': '10h 0m',
+                'price': 1200,
+                'rating': 4.6,
+                'amenities': ['Pillow', 'Blanket', 'Water', 'Snacks'],
+            },
+            {
+                'bus_name': 'SRS Travels Global',
+                'bus_number': 'KA01SRS1122',
+                'bus_type': 'Non-AC Sleeper',
+                'capacity': 32,
+                'source': 'Bengaluru',
+                'destination': 'Mangalore',
+                'departure_time': '10:15 PM',
+                'arrival_time': '05:45 AM',
+                'duration': '7h 30m',
+                'price': 500,
+                'rating': 4.3,
+                'amenities': ['Charging Port', 'Reading Light'],
+            },
+            {
+                'bus_name': 'Parveen Travels VIP',
+                'bus_number': 'TN09PT7766',
+                'bus_type': 'Mercedes-Benz Multi-Axle',
+                'capacity': 30,
+                'source': 'Chennai',
+                'destination': 'Kochi',
+                'departure_time': '09:00 PM',
+                'arrival_time': '08:00 AM',
+                'duration': '11h 0m',
+                'price': 1550,
+                'rating': 4.9,
+                'amenities': ['WiFi', 'Personal TV', 'Snacks', 'CCTV'],
+            },
+            {
+                'bus_name': 'Kallada Travels',
+                'bus_number': 'KL01KT5544',
+                'bus_type': 'Volvo AC Seater',
+                'capacity': 45,
+                'source': 'Kochi',
+                'destination': 'Hyderabad',
+                'departure_time': '04:00 PM',
+                'arrival_time': '10:00 AM',
+                'duration': '18h 0h',
+                'price': 1800,
+                'rating': 4.5,
+                'amenities': ['AC', 'Charging Port', 'Water'],
+            },
+            {
+                'bus_name': 'Orange Travels Diamond',
+                'bus_number': 'AP01OT3322',
+                'bus_type': 'Multi-Axle Sleeper',
+                'capacity': 36,
+                'source': 'Hyderabad',
+                'destination': 'Pune',
+                'departure_time': '07:30 PM',
+                'arrival_time': '05:30 AM',
+                'duration': '10h 0m',
+                'price': 1400,
+                'rating': 4.7,
+                'amenities': ['WiFi', 'AC', 'Emergency Contact', 'First Aid'],
+            },
+            {
+                'bus_name': 'Hans Travels',
+                'bus_number': 'MP09HT1100',
+                'bus_type': 'Sleeper Non-AC',
+                'capacity': 32,
+                'source': 'Indore',
+                'destination': 'Mumbai',
+                'departure_time': '08:30 PM',
+                'arrival_time': '07:30 AM',
+                'duration': '11h 0m',
+                'price': 700,
+                'rating': 4.2,
+                'amenities': ['Fan', 'Charging Port'],
+            },
+            {
+                'bus_name': 'Green Line Connect',
+                'bus_number': 'WB02GC9988',
+                'bus_type': 'Volvo 9400',
+                'capacity': 40,
+                'source': 'Kolkata',
+                'destination': 'Durgapur',
+                'departure_time': '06:00 AM',
+                'arrival_time': '09:00 AM',
+                'duration': '3h 0m',
+                'price': 350,
+                'rating': 4.1,
+                'amenities': ['AC', 'Water', 'Newspaper'],
+            },
+            {
+                'bus_name': 'Intercity Express',
+                'bus_number': 'UP16IE7700',
+                'bus_type': 'Electric AC',
+                'capacity': 35,
+                'source': 'Delhi',
+                'destination': 'Agra',
+                'departure_time': '09:00 AM',
+                'arrival_time': '12:30 PM',
+                'duration': '3h 30m',
+                'price': 499,
+                'rating': 4.8,
+                'amenities': ['Silent Electric Engine', 'USB Charging', 'AC'],
+            },
+            {
+                'bus_name': 'Shyamoli Paribahan',
+                'bus_number': 'WB01SP4433',
+                'bus_type': 'Volvo Multi-Axle',
+                'capacity': 40,
+                'source': 'Kolkata',
+                'destination': 'Bhubaneswar',
+                'departure_time': '08:00 PM',
+                'arrival_time': '05:00 AM',
+                'duration': '9h 0m',
+                'price': 750,
+                'rating': 4.4,
+                'amenities': ['AC', 'WiFi', 'Blanket'],
+            },
+            {
+                'bus_name': 'GSRTC Gurjarnagri',
+                'bus_number': 'GJ01GN2211',
+                'bus_type': 'Non-AC Seater',
+                'capacity': 55,
+                'source': 'Ahmedabad',
+                'destination': 'Rajkot',
+                'departure_time': '10:00 AM',
+                'arrival_time': '02:00 PM',
+                'duration': '4h 0m',
+                'price': 250,
+                'rating': 4.0,
+                'amenities': ['Emergency Windows'],
+            },
+            {
+                'bus_name': 'VRL Prime',
+                'bus_number': 'KA01VP0011',
+                'bus_type': 'Multi-Axle Semi-Sleeper',
+                'capacity': 40,
+                'source': 'Bengaluru',
+                'destination': 'Pune',
+                'departure_time': '03:00 PM',
+                'arrival_time': '05:00 AM',
+                'duration': '14h 0m',
+                'price': 1350,
+                'rating': 4.6,
+                'amenities': ['AC', 'WiFi', 'Charging Port', 'Restroom'],
+            },
+            # Bengaluru -> Hyderabad specific services for 2026-03-13
+            {
+                'bus_name': 'Orange Travels Premium',
+                'bus_number': 'KA01OP1111',
+                'bus_type': 'Volvo Multi-Axle',
+                'capacity': 40,
+                'source': 'Bengaluru',
+                'destination': 'Hyderabad',
+                'departure_time': '09:00 PM',
+                'arrival_time': '06:30 AM',
+                'duration': '9h 30m',
+                'price': 1200,
+                'rating': 4.7,
+                'amenities': ['WiFi', 'AC', 'CCTV', 'Blanket'],
+                'available_dates': ['2026-03-11', '2026-03-12', '2026-03-13'],
+            },
+            {
+                'bus_name': 'SRS Travels Elite',
+                'bus_number': 'KA05SE2222',
+                'bus_type': 'AC Sleeper',
+                'capacity': 30,
+                'source': 'Bengaluru',
+                'destination': 'Hyderabad',
+                'departure_time': '10:00 PM',
+                'arrival_time': '07:30 AM',
+                'duration': '9h 30m',
+                'price': 1450,
+                'rating': 4.5,
+                'amenities': ['AC', 'Pillow', 'Water', 'Reading Light'],
+                'available_dates': ['2026-03-13', '2026-03-14'],
+            },
+            {
+                'bus_name': 'Morning Star Travels',
+                'bus_number': 'AP02MS3333',
+                'bus_type': 'Volvo B11R',
+                'capacity': 42,
+                'source': 'Bengaluru',
+                'destination': 'Hyderabad',
+                'departure_time': '11:15 PM',
+                'arrival_time': '08:45 AM',
+                'duration': '9h 30m',
+                'price': 1100,
+                'rating': 4.8,
+                'amenities': ['WiFi', 'Charging Port', 'AC', 'Snacks'],
+                'available_dates': ['2026-03-12', '2026-03-13'],
+            },
+            {
+                'bus_name': 'Jabbar Travels Express',
+                'bus_number': 'KA01JT4444',
+                'bus_type': 'Scania Metroliner',
+                'capacity': 36,
+                'source': 'Bengaluru',
+                'destination': 'Hyderabad',
+                'departure_time': '08:30 PM',
+                'arrival_time': '06:00 AM',
+                'duration': '9h 30m',
+                'price': 950,
+                'rating': 4.3,
+                'amenities': ['AC', 'CCTV', 'Water'],
+                'available_dates': ['2026-03-13'],
+            },
+            {
+                'bus_name': 'Kallada Travels Sultan',
+                'bus_number': 'KL01KS5555',
+                'bus_type': 'Multi-Axle Sleeper',
+                'capacity': 32,
+                'source': 'Bengaluru',
+                'destination': 'Hyderabad',
+                'departure_time': '10:45 PM',
+                'arrival_time': '08:15 AM',
+                'duration': '9h 30m',
+                'price': 1600,
+                'rating': 4.9,
+                'amenities': ['WiFi', 'Personal TV', 'AC', 'Pillow'],
+                'available_dates': ['2026-03-13', '2026-03-15'],
+            }
+        ]
+
+        for b in buses:
+            Bus.objects.create(**b)
+            self.stdout.write(f"  Created bus: {b['bus_name']} ({b['source']} → {b['destination']})")
+
+        # Seed Coupons
+        Coupon.objects.all().delete()
+        coupons = [
+            {'code': 'SAVE10', 'title': '10% Off Next Booking', 'points_required': 100, 'discount_percent': 10},
+            {'code': 'SAVE20', 'title': '20% Off Next Booking', 'points_required': 200, 'discount_percent': 20},
+            {'code': 'BUSFREE', 'title': '₹150 Flat Discount', 'points_required': 300, 'flat_discount': 150},
+            {'code': 'FIRST50', 'title': '50% First Trip Discount', 'points_required': 500, 'discount_percent': 50},
+        ]
+        for c in coupons:
+            Coupon.objects.create(**c)
+            self.stdout.write(f"  Created coupon: {c['code']}")
+
+        # Create admin user
+        admin = User.objects.filter(email='admin@bustrack.in').first()
+        if not admin:
+            admin = User.objects.create_superuser(
+                email='admin@bustrack.in',
+                password='Admin@123',
+                name='System Admin',
+                phone='9999999999',
+                role='admin',
+                username='admin'
+            )
+            self.stdout.write('  Created admin user: admin@bustrack.in / Admin@123')
+        else:
+            self.stdout.write('  Admin user already exists.')
+
+        self.stdout.write(self.style.SUCCESS(f'\nSeeding complete! {len(buses)} buses created.'))
+        self.stdout.write('Admin credentials: admin@bustrack.in / Admin@123')
